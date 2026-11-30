@@ -8,19 +8,12 @@ on:
 jobs:
   build-and-push:
     name: Deploy Docker Image
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v6
-      - name: Build and push
-        uses: openzim/docker-publish-action@v10
-        with:
-          registries: ghcr.io
-          image-name: openzim/phet
-          on-master: dev
-          latest-on-tag: true
-          restrict-to: openzim/phet
-          credentials: |
-            GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-            GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
-          repo_description: auto
-          repo_overview: auto
+    if: github.repository == 'openzim/phet'
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: openzim/phet
+      on-main: dev
+      latest-on-tag: true
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
