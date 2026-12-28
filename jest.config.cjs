@@ -8,6 +8,7 @@ module.exports = {
       'ts-jest',
       {
         useESM: true,
+        diagnostics: { ignoreCodes: [2307] },
       },
     ],
   },

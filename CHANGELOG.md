@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 * Fix `es` ZIM title being too long (#396)
+* Retry failed simulation downloads (#255)
 
 ## [3.1.2] - 2026-05-19
 
