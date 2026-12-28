@@ -10,7 +10,7 @@ import { SimulationsList } from '../../lib/classes.js'
 import { barOptions, getISO6393, getNativeName, withoutVariantsOverrides } from '../../lib/common.js'
 import type { Category, LanguageDescriptor, LanguageItemPair, Meta, Simulation } from '../../lib/types.js'
 import options, { categories } from './options.js'
-import { popValueUpIfExists, delay, downloadCatalogData } from './utils.js'
+import { popValueUpIfExists, delay, downloadCatalogData, downloadFile } from './utils.js'
 
 const cats = categories.cats
 const rootCategories = categories.rootCats
@@ -275,58 +275,25 @@ export const fetchSims = async (): Promise<void> => {
   await Promise.all(
     urlsToGet.map(async ({ url, id, lang }) => {
       await delay()
-      return new Promise(async (resolve, reject) => {
-        let data
-        try {
-          data = await got.stream(url, { throwHttpErrors: false })
-        } catch (e) {
-          simsToDelete.push({ id, lang })
-          if (options.verbose) {
-            const status = op.get(e, 'response.status')
-            log.error(`Failed to get url ${options.gotOptions.prefixUrl}${url}: status = ${status}`)
-            log.error(e)
-            return
-          } else {
-            log.warn(`Unable to get simulation data from ${url}. Skipping it.`)
-            return
-          }
-        }
-        let fileName = url.split('/').pop()
-        if (fileName.slice(-4) === '.png') {
-          const fileParts = fileName.split('-')
-          fileName = fileParts.slice(0, -1).join('-') + '.png'
-        }
-        const writeStream = fs.createWriteStream(options.outDir + fileName).on('close', () => {
-          bar.increment(1, { prefix: '', postfix: fileName })
-          if (!process.stdout.isTTY) log.info(` + ${path.basename(fileName)}`)
-          resolve()
-        })
-
-        data
-          .on('response', function (response) {
-            if (simsToDelete.length > options.failedDownloadsCountBeforeStop) {
-              reject(new Error(`Stopped because the count of failed simulation downloads is higher than ${options.failedDownloadsCountBeforeStop}.`))
-            }
-            if (response.statusCode === 200) return
-            log.error(`${fileName} gave a ${response.statusCode}`)
-            simsToDelete.push({ id, lang })
-
-            fs.unlink(options.outDir + fileName, function (err) {
-              if (err) log.error(`Failed to delete item: ${err}`)
-            })
-            if (options.verbose) {
-              const status = op.get(response, 'statusCode')
-              log.warn(`Failed to get url ${options.gotOptions.prefixUrl}${url}: status = ${status}`)
-            } else {
-              log.warn(`Unable to get simulation data from ${url}. Skipping it.`)
-            }
-            if (response.statusCode === 403) {
-              resolve()
-            }
-            reject()
-          })
-          .pipe(writeStream)
-      })
+      const response = await downloadFile(url)
+      if (simsToDelete.length > options.failedDownloadsCountBeforeStop) {
+        throw new Error(`Stopped because the count of failed simulation downloads is higher than ${options.failedDownloadsCountBeforeStop}.`)
+      }
+      let fileName = url.split('/').pop()
+      if (fileName.slice(-4) === '.png') {
+        const fileParts = fileName.split('-')
+        fileName = fileParts.slice(0, -1).join('-') + '.png'
+      }
+      bar.increment(1, { prefix: '', postfix: fileName })
+      if (response.statusCode !== 200) {
+        log.error(`${fileName} gave a ${response.statusCode}`)
+        if (response.statusCode !== 403) throw new Error(`Failed to get url ${url}: status = ${response.statusCode}`)
+        simsToDelete.push({ id, lang })
+        log.warn(`Unable to get simulation data from ${url}. Skipping it.`)
+        return
+      }
+      await fs.promises.writeFile(options.outDir + fileName, response.body)
+      if (!process.stdout.isTTY) log.info(` + ${path.basename(fileName)}`)
     }),
   )
   bar.stop()

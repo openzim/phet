@@ -30,6 +30,8 @@ export const downloadCatalogData = async (url, simName) => {
   return { body, fallback, status }
 }
 
+export const downloadFile = (url: string) => got(url, { retry: options.gotOptions.retry, throwHttpErrors: false, responseType: 'buffer' })
+
 export const unshiftValueUpIfNotExists = (items: string[], value: string): string[] => {
   if (!items) return []
   if (!items.includes(value)) items.unshift('en')
