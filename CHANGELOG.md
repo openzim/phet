@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+* Keep the simulation catalog usable when browser storage is unavailable
 * Fix `es` ZIM title being too long (#396)
 
 ## [3.1.2] - 2026-05-19

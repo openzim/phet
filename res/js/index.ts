@@ -97,9 +97,21 @@ declare global {
   navigatorLanguage = navigatorLanguage.split('-')[0]
   const languageToUse = window.importedData.simsByLanguage[navigatorLanguage] ? navigatorLanguage : Object.keys(window.importedData.simsByLanguage)[0]
 
-  const currentLanguage = localStorage && localStorage[window.lsPrefix + 'currentLanguage'] ? localStorage[window.lsPrefix + 'currentLanguage'] : languageToUse
+  const readPreference = (key: string, fallback: string) => {
+    try {
+      return localStorage.getItem(window.lsPrefix + key) || fallback
+    } catch {
+      return fallback
+    }
+  }
 
-  const currentCategory = localStorage && localStorage[window.lsPrefix + 'currentCategory'] ? localStorage[window.lsPrefix + 'currentCategory'] : 'all'
+  const savePreference = (key: string, value: string) => {
+    try {
+      localStorage.setItem(window.lsPrefix + key, value)
+    } catch {
+      // The catalog still works when the reader blocks storage or runs out of space.
+    }
+  }
 
   const ractive = new Ractive({
     el: '#content',
@@ -135,8 +147,8 @@ declare global {
       categories: [],
       slogan: banana.getMessage('helping-students-engage-in-science-and-mathematics'),
       simulationsByLanguage: window.importedData.simsByLanguage,
-      selectedLanguage: currentLanguage,
-      selectedCategory: currentCategory,
+      selectedLanguage: readPreference('currentLanguage', languageToUse),
+      selectedCategory: readPreference('currentCategory', 'all'),
       languageMappings: window.importedData.languageMappings,
 
       makeCategoryId(category: Category) {
@@ -156,10 +168,10 @@ declare global {
           ractive.set('categories', categories)
         })
 
-        if (localStorage) localStorage[window.lsPrefix + 'currentLanguage'] = selectedLanguage
+        savePreference('currentLanguage', selectedLanguage)
       })
       this.observe('selectedCategory', function (selectedCategory) {
-        if (localStorage) localStorage[window.lsPrefix + 'currentCategory'] = selectedCategory
+        savePreference('currentCategory', selectedCategory)
       })
       this.on('showConfirm', function (context) {
         const simulation: Simulation = context.get()
