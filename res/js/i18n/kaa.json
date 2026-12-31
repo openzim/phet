@@ -1,11 +1,17 @@
 {
 	"@metadata": {
 		"authors": [
-			"Ajiniyaz Nurniyazov"
+			"Ajiniyaz Nurniyazov",
+			"Inabat Allanova"
 		]
 	},
+	"zim-title": "PhET Interaktiv Simulyaciyalar",
+	"zim-description": "Tábiyiy pánler hám matematika ushın interaktiv simulyaciyalar",
+	"helping-students-engage-in-science-and-mathematics": "Oqıwshılardıń tábiyiy pánler hám matematika menen shuǵıllanıwına járdemlesiw.",
+	"document-title": "Tábiyiy pánler hám matematika ushın PhET interaktiv simulyaciyalar",
 	"load-button": "Júklew",
 	"cancel-button": "Biykar etiw",
+	"logo-text": "PhET Interaktiv Simulyaciyalar",
 	"category-all-categories": "Barlıq kategoriyalar",
 	"category-biology": "Biologiya",
 	"category-biology-biology": "Biologiya / Biologiya",
